@@ -1,0 +1,9 @@
+{
+  "_说明": "复制本文件为 notify_config.json 后填写。真实 token 只写在 notify_config.json 里，别回传进聊天/仓库。",
+  "share": "\\\\<控制机IP>\\<共享名>",
+  "provider": "wxpusher",
+  "_provider_说明": "wxpusher = 走 WxPusher 微信推送；none = 只打印不推送（调试用）。",
+  "appToken": "AT_在WxPusher后台申请的应用token",
+  "uids": ["UID_你自己的WxPusher用户ID"],
+  "heartbeat_hours": 12
+}

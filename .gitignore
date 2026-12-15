@@ -1,0 +1,15 @@
+# 本机私密配置（含推送 token，绝不入库）
+notify_config.json
+05_可选_手机推送监听/notify_config.json
+
+# 日志与临时文件
+*.log
+*.tmp
+__pycache__/
+.pytest_cache/
+.DS_Store
+
+# 运行时目录（值班器/算例产物，若在本仓库内运行）
+tasks/
+exchange/
+smoke_report.md

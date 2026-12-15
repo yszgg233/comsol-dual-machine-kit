@@ -1,0 +1,5 @@
+SMOKE
+# 四连自检卡（用途：验证 B 机 COMSOL+Python 全链能跑通到"导出+解析核验"）
+# 执行 = 在算例包目录运行 python 90_smoke_test.py（T1 环境/T2 建模网格/T3 求解/T4 导出核验）
+# 预期回执 tasks\logs\t02_SMOKE.log：结尾 SMOKE TEST: ALL PASS (4/4)，## Result: rc=0
+# 若 rc≠0：看回执里 [NG] 的那一行，对照包内《04_注意事项与血泪教训.md》排查。

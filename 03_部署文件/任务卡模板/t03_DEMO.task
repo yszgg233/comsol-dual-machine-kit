@@ -1,0 +1,6 @@
+DEMO
+# 通用演示算例卡（用途：验证"一次求解+分段导出+物理一致性核验"的算例流水线）
+# 执行 = 在算例包 models\ 目录运行 python demo_heat.py（2D 瞬态传热，约 1 分钟）
+# 预期回执 tasks\logs\t03_DEMO.log：结尾 demo_heat ALL PASS，## Result: rc=0
+# 产物在 B 机算例包 models\：demo_heat_c1.csv / demo_heat_c2.csv / demo_heat.log
+# 随后可发 PACKBACK 卡把它们收回到 控制机 共享 exchange\results_<时间戳>\
