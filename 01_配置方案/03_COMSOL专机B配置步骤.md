@@ -67,7 +67,17 @@ python 90_smoke_test.py
    [string]$PackDir = "D:\sim_pack"              # ← 上一节放的算例包目录
    ```
    没改占位符直接运行 → 脚本会明确报错退出（防呆）。
-3. 双击 `启动值班器.bat`。看到横幅 + `polling: ...\tasks\inbox` 即上岗。
+3. **配置共享凭据（一次性，启动值班器之前必做）**：Windows 10/11 默认禁用 Guest
+   匿名访问，而值班器每 10 秒**无人值守**地访问共享——没有凭据时读目录会以
+   "拒绝访问"静默失败（报错被 `-ErrorAction SilentlyContinue` 吞掉），
+   第一张 PING 卡永远到不了。启动值班器**前**在 B 机执行一次（凭据存入
+   Windows 凭据管理器并持久化，重启不丢）：
+   ```cmd
+   net use \\<控制机IP>\<共享名> /user:<共享账户> <共享密码> /persistent:yes
+   ```
+   （也可用 `cmdkey /add:<控制机IP> /user:<共享账户> /pass:<共享密码>`。）
+   验证：`dir \\<控制机IP>\<共享名>\tasks\inbox` 能列出目录即通过。
+4. 双击 `启动值班器.bat`。看到横幅 + `polling: ...\tasks\inbox` 即上岗。
    - Windows 若提示"执行策略"：bat 已带 `-ExecutionPolicy Bypass`，无需改系统策略。
    - 首次运行建议先用 `-Once` 单轮测试（见 §5）。
 
@@ -77,7 +87,7 @@ python 90_smoke_test.py
 
 1. 把 `任务卡模板\t01_PING.task` 复制进共享 `tasks\inbox\`。
 2. 等 ≤ 10 秒，B 机值班器窗口应打印 `card received: t01_PING (PING)`；
-   共享 `tasks\logs\t01_PING.log` 出现回执：`pong` + `## Result: rc=0  duration=00:00:00`。
+   共享 `tasks\logs\t01_PING.log` 出现回执：`pong` + `## Result: rc=0  duration=0.00:00:00`。
 3. 投 `t02_SMOKE.task` → B 机跑完自检（约 30–50 s）→ 回执结尾 `SMOKE TEST: ALL PASS (4/4)`、`rc=0`。
 4. 投 `t03_DEMO.task` → 回执结尾 `demo_heat ALL PASS`、`rc=0`。
 5. 投一张 `PACKBACK` 卡（或 `t13_PACKBACK` 自建）→ `exchange\results_<时间戳>\` 里出现
@@ -102,4 +112,5 @@ python 90_smoke_test.py
 | jpype `UnsatisfiedLinkError` / 段错误 | Python 路径含中文/非 ASCII（§1 红线） |
 | 值班器 `rc=-1` | B 机 PATH 无 python：改白名单 "python" 为全路径 |
 | 值班器收不到卡 | 共享路径错/共享挂掉/防火墙（先按《02_控制机A配置步骤》§5 在 A 机本机验证共享） |
+| B 上访问共享报 系统错误 5 / 拒绝访问，PING 卡到不了 | B 机未配置共享凭据（§4 第 3 步）：先 `net use \\<控制机IP>\<共享名> /user:<共享账户> <密码> /persistent:yes`；Win10/11 禁 Guest，报错会被静默吞掉 |
 | 回执中文乱码 | 用了旧版值班器：换本包 `sim_ops\sim_watch.ps1` |

@@ -1,4 +1,4 @@
 PING
 # 通道探测卡（用途：验证 B 机值班器活着、共享读写通、回执格式正常）
 # 首行 = 命令码（本卡 PING 在白名单内置）。发卡：把它拷进 控制机共享的 tasks\inbox\
-# 预期回执 tasks\logs\t01_PING.log 末尾出现：## Result: rc=0  duration=00:00:00
+# 预期回执 tasks\logs\t01_PING.log 末尾出现：## Result: rc=0  duration=0.00:00:00

@@ -28,9 +28,14 @@
    先修再继续**（查 `smoke_report.md`；修不动就把报告整份拿给我/排障 AI）。
 5. 把 `sim_ops\` 两个文件拷到 `C:\sim_ops\`；编辑 `sim_watch.ps1` 顶部 `$Share`/`$PackDir`
    两处（改为上面确认的实际值）；先用 `-Once` 单轮模式试跑（无卡时应直接退出、无报错）。
-6. 正式启动值班器（双击 `启动值班器.bat`），确认横幅显示的 share/pack 正确。
+6. 配置共享凭据（启动值班器**之前**执行一次）：
+   `net use \\<A机IP>\<共享名> /user:<共享账户> <密码> /persistent:yes`
+   （或 `cmdkey /add:<A机IP> /user:<共享账户> /pass:<密码>`）。Windows 10/11 默认禁
+   Guest 匿名访问，值班器每 10 s 无人值守访问共享——没凭据会"拒绝访问"且被静默吞掉，
+   第一张 PING 卡永远到不了。用 `dir \\<A机IP>\<共享名>\tasks\inbox` 验证能列目录。
+7. 正式启动值班器（双击 `启动值班器.bat`），确认横幅显示的 share/pack 正确。
    **值班器窗口保持常开**；向我强调"关窗口=杀算例"。
-7. 端到端验收（等我在 A 机投卡）：
+8. 端到端验收（等我在 A 机投卡）：
    - 我在 A 机投 `t01_PING.task` → 你应在 B 机窗口看到 `card received: t01_PING (PING)`，
      且共享 `tasks\logs\t01_PING.log` 出现 `## Result: rc=0`；
    - 我在 A 机投 `t02_SMOKE.task` → 回执结尾 `SMOKE TEST: ALL PASS (4/4)` + `rc=0`；

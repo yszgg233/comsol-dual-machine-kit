@@ -121,7 +121,8 @@ while ($true) {
         if ($null -eq $LASTEXITCODE) { $rc = -1 } else { $rc = $LASTEXITCODE }
         Pop-Location
         $dt = (Get-Date) - $t0
-        Add-Content -Path $log -Value ("## Result: rc={0}  duration={1:hh\:mm\:ss}" -f $rc, $dt) -Encoding utf8
+        # duration 用"天.时:分:秒"：超 24h 的作业必须能看出天数（旧版 hh:mm:ss 会丢天，曾两次误读）
+        Add-Content -Path $log -Value ("## Result: rc={0}  duration={1:d\.hh\:mm\:ss}" -f $rc, $dt) -Encoding utf8
         Write-Host "  done: rc=$rc  elapsed $dt"
       }
     }
