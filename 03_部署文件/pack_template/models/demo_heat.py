@@ -174,14 +174,23 @@ for tag, tfilter in CHUNKS:
             and all(t not in frames for t in times))          # 帧不重复
     for t in times:
         frames[t] = tag
-    log("[INFO] export chunk [%s]: frames=%d rows=%d t=[%s, %s] %.2f MB -> %s"
-        % (tag, len(times), nrow, times[0], times[-1], size_mb,
-           "VERIFIED" if good else "NOT VERIFIED"))
-    if not good:
+    if times:
+        log("[INFO] export chunk [%s]: frames=%d rows=%d t=[%s, %s] %.2f MB -> %s"
+            % (tag, len(times), nrow, times[0], times[-1], size_mb,
+               "VERIFIED" if good else "NOT VERIFIED"))
+    else:
+        # times 为空时不能取 times[0]/times[-1]（IndexError 会吞掉 [NG] 行）
+        log("[NG] export chunk [%s]: no parseable frames (rows=%d, %.2f MB) -> NOT VERIFIED"
+            % (tag, nrow, size_mb))
         ok_all = False
 
 # ---------- 物理一致性检查（跨块汇总）----------
 all_t = sorted(frames)
+if not all_t:
+    # 所有导出块都没解析出帧：到此为止（后续检查/读回都会崩），直接按失败收尾
+    log("[NG] demo_heat FAILED -- all export chunks yielded no frames")
+    LOG.close()
+    sys.exit(1)
 missing = [t for t in T_ALL if not any(abs(t - x) < 1e-9 for x in all_t)]
 if missing:
     log("[NG] 缺帧: %s" % missing[:8])
@@ -210,7 +219,7 @@ for tag, _ in CHUNKS:
                 for k, t in enumerate(cols):
                     data.setdefault(t, []).append((vals[0], vals[1], vals[2 + k]))
 
-t_first, t_last = all_t[0], all_t[-1]
+t_first = all_t[0]
 # 注意：t=0 帧在边界节点上已是 BC 值（400K，约束在 t=0 帧即生效），
 # 初始场检查只看内部节点（x>0）；（x=0 的 11 个边界节点 t=0 就得 400，属正常）
 v0 = [v for (x, _, v) in data[t_first] if x > 1e-9]

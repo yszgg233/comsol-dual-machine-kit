@@ -1,5 +1,9 @@
 # COMSOL 算例包 Python 依赖（专机 B 侧）
 # 安装：python -m pip install -r requirements.txt
-mph>=1.4.0
-jpype1>=1.7.0
-numpy
+# 已验证组合：Python 3.10–3.12 + mph 1.4.0 + jpype1 1.7.1 + COMSOL 6.3–6.4
+# 上界防止未来大版本破坏兼容；若确需升大版本，先在 B 机跑 90_smoke_test.py 验证再改。
+mph>=1.4,<2
+jpype1>=1.7,<2
+# numpy 是 mph/jpype1 的传递依赖（本包脚本不直接 import），锁一个兼容范围即可；
+# 若 pip 自行解析出的版本已满足，也可整行删掉。
+numpy>=1.24,<3

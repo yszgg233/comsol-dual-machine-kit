@@ -1,10 +1,11 @@
-﻿# sim_watch.ps1 -- 通用仿真值班器 v1.0（2026-10-16，脱敏通用版）
+﻿# sim_watch.ps1 -- 通用仿真值班器 v1.1（2026-10-16，脱敏通用版）
 # ─────────────────────────────────────────────────────────────────────────────
 # 用途：在 COMSOL 专机（B 机）上值守"共享任务队列"——每 10 秒轮询共享盘
 #   tasks\inbox 里的 *.task 卡；卡首行是命令码，只有【白名单】里的命令码会被执行，
 #   其它一律 REJECTED。执行输出落 tasks\logs\<卡名>.log，卡移入 tasks\done。
 #
-# 启动：双击同目录 启动值班器.bat（会把本脚本连同下方两个参数一起拉起）。
+# 启动：双击同目录 启动值班器.bat 即以本脚本【内置默认参数】运行（bat 不传参）。
+#   ★ 部署前先改上方 param 里的 $Share / $PackDir，再双击 bat。
 #   ★ 窗口关闭/Ctrl+C = 杀掉正在跑的 python 算例！要停请先等回执出现。
 #
 # 安全模型：唯一能触发执行的路径 = 白名单键。收卡逻辑本身不解析卡内其它内容。
@@ -60,7 +61,7 @@ $WL = @{
 }
 
 Write-Host "=================================================="
-Write-Host "  Simulation duty watcher v1.0 (generic)"
+Write-Host "  Simulation duty watcher v1.1 (generic)"
 Write-Host "  share root : $Share"
 Write-Host "  pack dir   : $PackDir"
 Write-Host "  polling    : $Inbox  (every 10 s)"
@@ -94,8 +95,14 @@ while ($true) {
       if ($cmd -eq "LIST") {
         $out = Get-ChildItem -Path "$Models\*" -Include *.csv,*.log -File |
                Select-Object -ExpandProperty Name
-        Add-Content -Path $log -Value ($out -join "`n") -Encoding utf8
-        Add-Content -Path $log -Value "## Result: LIST OK" -Encoding utf8
+        if ($out) {
+          Add-Content -Path $log -Value ($out -join "`n") -Encoding utf8
+          Add-Content -Path $log -Value "## Result: LIST OK" -Encoding utf8
+        }
+        else {
+          # models\ 不存在或没有 csv/log：如实报 EMPTY，绝不假报 OK
+          Add-Content -Path $log -Value "## Result: LIST EMPTY -- no csv/log in $Models" -Encoding utf8
+        }
       }
       elseif ($cmd -eq "PACKBACK") {
         $dst = Join-Path $Exch ("results_" + (Get-Date -Format "yyyyMMdd_HHmmss"))
@@ -103,8 +110,16 @@ while ($true) {
         Copy-Item -Path "$Models\*.csv"            -Destination $dst -ErrorAction SilentlyContinue
         Copy-Item -Path "$Models\*.log"            -Destination $dst -ErrorAction SilentlyContinue
         Copy-Item -Path "$PackDir\smoke_report.md" -Destination $dst -ErrorAction SilentlyContinue
-        Add-Content -Path $log -Value "## Result: PACKBACK -> $dst" -Encoding utf8
-        Write-Host "  products copied to: $dst"
+        # 拷贝用 SilentlyContinue（缺文件不报错），所以回执按"实际落盘文件数"判定成败
+        $n = @(Get-ChildItem -Path $dst -File -ErrorAction SilentlyContinue).Count
+        if ($n -gt 0) {
+          Add-Content -Path $log -Value "## Result: PACKBACK -> $dst ($n files)" -Encoding utf8
+          Write-Host "  products copied to: $dst ($n files)"
+        }
+        else {
+          Add-Content -Path $log -Value "## Result: PACKBACK FAILED -- nothing copied (no csv/log in $Models, no smoke_report.md)" -Encoding utf8
+          Write-Host "  [warn] PACKBACK copied nothing -- check $Models / $PackDir"
+        }
       }
       else {
         $dir     = $WL[$cmd][0]

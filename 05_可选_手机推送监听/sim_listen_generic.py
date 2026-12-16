@@ -12,8 +12,9 @@
 用法：
   python sim_listen_generic.py            # 正常一轮（计划任务用这个）
   python sim_listen_generic.py --test     # 推一条自检消息（验证推送链路）
-  python sim_listen_generic.py --dry-run  # 只打印不推送、不写状态（调试用）
-  python sim_listen_generic.py --reset    # 丢弃状态重新建基线（下次运行不推积压）
+  python sim_listen_generic.py --dry-run  # 只打印不推送、不写/不删状态（调试用）
+  python sim_listen_generic.py --reset    # 丢弃状态重新建基线（下次运行不推积压；
+                                          #   与 --dry-run 同用时只模拟、不实际删除 state.json）
 退出码：0 = 正常（含"共享暂不可达"）；1 = 配置缺失等硬错误。
 """
 import json
@@ -47,8 +48,13 @@ def load_conf():
     if not os.path.isfile(CONF):
         log("缺配置文件：%s（把 notify_config.example.json 复制改名并填好再跑）" % CONF)
         sys.exit(1)
-    with open(CONF, "r", encoding="utf-8") as fh:
-        return json.load(fh)
+    # utf-8-sig：容忍 Windows 编辑器/PowerShell 写入的 UTF-8 BOM（同回执日志，见 04_注意事项 §17）
+    with open(CONF, "r", encoding="utf-8-sig") as fh:
+        try:
+            return json.load(fh)
+        except json.JSONDecodeError as e:
+            log("notify_config.json 不是合法 JSON：%s（请检查语法；文件需为 UTF-8 编码，带 BOM 也可）" % e)
+            sys.exit(1)
 
 
 def push(conf, text):
@@ -77,7 +83,8 @@ def push(conf, text):
 
 
 def load_state():
-    if RESET and os.path.isfile(STATE):
+    # dry-run 承诺"不写任何状态"，--reset 的删除动作也一并不执行（只模拟）
+    if RESET and not DRY and os.path.isfile(STATE):
         os.remove(STATE)
     if os.path.isfile(STATE):
         try:
