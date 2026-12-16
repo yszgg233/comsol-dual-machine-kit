@@ -25,7 +25,8 @@ SMB 共享 \\<A机IP>\<共享名>                   值班器 sim_watch.ps1 + �
 
 - Windows 10/11（两台机器；PowerShell 5.1 即可，无需 PowerShell 7）
 - A 机：可创建 SMB 共享并设一个专用普通账户（密码不写入本仓库任何文件）
-- B 机：COMSOL Multiphysics 6.x（standalone Java 接口，经 `mph`/`jpype1` 调用；仅 PING/部分自检不需要 COMSOL）
+- B 机：COMSOL Multiphysics 6.x（standalone Java 接口，经 `mph`/`jpype1` 调用；仅 PING/LIST/PACKBACK
+  这类纯通道/文件操作卡不需要 COMSOL，SMOKE/DEMO 及一切算例都需要——找不到 COMSOL 时 `_comsol_env.py` 以退出码 3 报错）
 - B 机：系统级 Python 3.x（ASCII 路径），依赖见 `03_部署文件/pack_template/requirements.txt`
 
 ## 快速开始
@@ -58,6 +59,9 @@ SMB 共享 \\<A机IP>\<共享名>                   值班器 sim_watch.ps1 + �
 `05_可选_手机推送监听/`：单遍轮询监听共享里的回执/收货/队列变化，经 WxPusher 推送到微信。
 需要自行注册 WxPusher 获取 `appToken` 与 `UID`，不随仓库分发。
 
+主题边界：本仓库只管双机任务调度（投卡/执行/回执/收货）；模型内容本身的检查与审计，
+见同一作者的 [ai-sim-toolchain](https://github.com/yszgg233/ai-sim-toolchain)。
+
 ## 局限与说明（诚实声明）
 
 - **仅 Windows**：值班器为 PowerShell 5.1 脚本，依赖 SMB 共享语义；未在其他平台测试。
@@ -70,7 +74,7 @@ SMB 共享 \\<A机IP>\<共享名>                   值班器 sim_watch.ps1 + �
 
 ## 许可证
 
-[MIT](LICENSE) © 2026 yszgg233
+[MIT](LICENSE) Copyright (c) 2026 yszgg233
 
 ---
 

@@ -37,7 +37,8 @@ $Done   = Join-Path $Share "tasks\done"
 $Logs   = Join-Path $Share "tasks\logs"
 $Exch   = Join-Path $Share "exchange"
 $Models = Join-Path $PackDir "models"
-foreach ($d in @($Inbox, $Done, $Logs, $Exch)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
+# -ErrorAction SilentlyContinue：共享不可达/未认证时不刷红错，由下方 Test-Path 统一给出一次 [warn]
+foreach ($d in @($Inbox, $Done, $Logs, $Exch)) { New-Item -ItemType Directory -Force -Path $d -ErrorAction SilentlyContinue | Out-Null }
 
 $env:PYTHONIOENCODING = "utf-8"
 # 把本 PowerShell 解码"外部程序输出"的编码固定为 UTF-8：

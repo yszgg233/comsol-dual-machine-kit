@@ -26,7 +26,7 @@
 4. 跑四连自检：`set PYTHONIOENCODING=utf-8` + `python 90_smoke_test.py`。
    目标：`SMOKE TEST: ALL PASS (4/4)`、退出码 0。**任何 [NG] 都是硬门槛：
    先修再继续**（查 `smoke_report.md`；修不动就把报告整份拿给我/排障 AI）。
-5. 把 `sim_ops\` 两个文件拷到 `C:\sim_ops\`；编辑 `sim_watch.ps1` 顶部 `$Share`/`$PackDir`
+5. 把 `sim_ops\` 两个运行文件（外加 `值班器设置说明.md` 文档）拷到 `C:\sim_ops\`；编辑 `sim_watch.ps1` 顶部 `$Share`/`$PackDir`
    两处（改为上面确认的实际值）；先用 `-Once` 单轮模式试跑（无卡时应直接退出、无报错）。
 6. 配置共享凭据（启动值班器**之前**执行一次）：
    `net use \\<A机IP>\<共享名> /user:<共享账户> <密码> /persistent:yes`

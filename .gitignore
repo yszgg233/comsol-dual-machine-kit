@@ -13,3 +13,7 @@ __pycache__/
 tasks/
 exchange/
 smoke_report.md
+
+# 算例运行时 CSV 产物（90_smoke_test.py / demo_heat.py）
+smoke_fields.csv
+demo_heat_c*.csv

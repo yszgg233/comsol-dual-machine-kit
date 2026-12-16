@@ -74,10 +74,11 @@ def push(conf, text):
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             body = resp.read().decode("utf-8", "replace")
-        log("push ok: %s" % text[:60].replace("\n", " "))
-        # WxPusher 返回体载明成败，失败只记日志不中断
-        if '"code":1000' not in body.replace(" ", ""):
-            log("  push response: %s" % body[:200])
+        # WxPusher 返回体载明成败：只有 code=1000 才算推送成功；失败只记日志不中断
+        if '"code":1000' in body.replace(" ", ""):
+            log("push ok: %s" % text[:60].replace("\n", " "))
+        else:
+            log("push FAILED (api): %s" % body[:200])
     except (urllib.error.URLError, OSError) as e:
         log("push FAILED: %s" % e)
 

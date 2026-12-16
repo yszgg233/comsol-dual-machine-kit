@@ -60,7 +60,7 @@ python 90_smoke_test.py
 
 ## 4. 配值班器
 
-1. 把 `03_部署文件\sim_ops\` 两个文件拷到 B 机本地任意目录（如 `C:\sim_ops\`）。
+1. 把 `03_部署文件\sim_ops\` 两个运行文件（外加 `值班器设置说明.md` 文档）拷到 B 机本地任意目录（如 `C:\sim_ops\`）。
 2. 记事本打开 `sim_watch.ps1`，只改**顶部两个参数**：
    ```powershell
    [string]$Share   = "\\<控制机IP>\<共享名>"    # ← A 机的共享
